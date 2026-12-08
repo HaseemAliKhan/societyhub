@@ -41,3 +41,32 @@
 .banner-academic { background: linear-gradient(120deg, #4a6fa5, var(--blue)); }
 .banner-cultural { background: linear-gradient(120deg, #e8873b, var(--amber)); }
 .banner-workshops { background: linear-gradient(120deg, var(--navy), #4a6fa5); }
+
+.breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.breadcrumb a { color: var(--blue); }
+.details-layout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+.details-banner { height: 260px; border-radius: var(--radius); margin-bottom: 16px; }
+.details-title { font-size: 28px; margin: 8px 0 16px; }
+.badge-blue { background: #e6eefb; color: var(--navy); }
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.card h2 { font-size: 16px; margin-bottom: 8px; }
+.details-card { position: sticky; top: 80px; }
+.detail-list { display: flex; flex-direction: column; gap: 12px; margin: 12px 0 16px; }
+.detail-list dt { font-size: 12px; color: var(--muted); }
+.detail-list dd { font-weight: 600; }
+.seats { border-top: 1px solid var(--border); padding-top: 16px; margin-bottom: 16px; }
+.seats-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+.bar { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+.bar-fill { height: 100%; background: var(--blue); border-radius: 999px; }
+.small { font-size: 12px; }
+.center { text-align: center; margin-top: 12px; }
+.tag { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+.tag-amber { background: #fdf0d5; color: #7a4b00; }
+.tag-red { background: #fde4e4; color: #9b1c1c; }
+.btn-wide { width: 100%; }
+.btn:disabled { background: #98a2b3; border-color: #98a2b3; cursor: not-allowed; }
+@media (max-width: 860px) {
+  .details-layout { grid-template-columns: 1fr; }
+  .details-card { position: static; }
+  .details-banner { height: 180px; }
+}
