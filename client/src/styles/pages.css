@@ -1,0 +1,36 @@
+.hero {
+  background: linear-gradient(120deg, var(--blue), var(--navy));
+  color: var(--white); padding: 56px 0;
+}
+.hero-tag {
+  display: inline-block; background: rgba(255, 255, 255, 0.18);
+  padding: 4px 12px; border-radius: 999px; font-size: 12px; margin-bottom: 16px;
+}
+.hero h1 { font-size: clamp(28px, 5vw, 40px); margin-bottom: 8px; }
+.hero p { opacity: 0.9; margin-bottom: 24px; }
+.search-form { display: flex; gap: 8px; max-width: 560px; background: var(--white); padding: 6px; border-radius: 10px; }
+.search-form input { flex: 1; border: 0; padding: 10px 12px; font: 400 14px 'Inter', sans-serif; min-width: 0; }
+.search-form input:focus-visible { outline-offset: 0; }
+
+.section { padding-top: 32px; }
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.section-head h2 { font-size: 22px; }
+.link-blue { color: var(--blue); font-weight: 600; font-size: 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.chip {
+  border: 1px solid var(--border); background: var(--white); color: var(--text);
+  padding: 6px 14px; border-radius: 999px; font: 500 13px 'Inter', sans-serif; cursor: pointer;
+}
+.chip-active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+.event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.event-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.event-banner { height: 110px; padding: 10px; background: linear-gradient(120deg, var(--blue), #5b9be6); }
+.banner-arts { background: linear-gradient(120deg, var(--amber), #f7c46c); }
+.banner-sports { background: linear-gradient(120deg, var(--navy), var(--blue)); }
+.badge { background: var(--white); color: var(--navy); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; }
+.event-body { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.event-body h3 { font-size: 16px; }
+.btn-block { display: block; text-align: center; margin-top: 12px; }

@@ -9,4 +9,11 @@ register for them and receive QR tickets.
 MongoDB Atlas, Express, React (Vite), Node.js
 
 ## Setup
-_Instructions will be added at the end of the project._
+
+cd client
+npm run dev
+http://localhost:5173
+
+cd server
+npm run dev
+http://localhost:5000/api/health
