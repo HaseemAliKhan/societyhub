@@ -62,3 +62,7 @@ export const login = async (req, res) => {
     res.status(500).json({ message: 'Server error. Please try again.' });
   }
 };
+
+export const getMe = (req, res) => {
+  res.json({ user: publicUser(req.user) });
+};
