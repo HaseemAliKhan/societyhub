@@ -7,6 +7,12 @@ const EDITABLE = ['title', 'description', 'category', 'date', 'venue', 'capacity
 const pick = (obj, keys) =>
   keys.reduce((acc, k) => (obj[k] !== undefined ? { ...acc, [k]: obj[k] } : acc), {});
 
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const parseDate = (v) => {
+  const d = new Date(String(v));
+  return isNaN(d) ? null : d;
+};
+
 const handleError = (err, res) => {
   if (err.name === 'ValidationError') {
     return res.status(400).json({ message: Object.values(err.errors).map((e) => e.message).join(' ') });
@@ -33,13 +39,52 @@ const findOwnedEvent = async (req, res) => {
   return event;
 };
 
+// GET /api/events?search=ai&category=Tech&society=acm&from=2026-12-10&to=2026-12-31&sort=popular&page=1&limit=12
 export const getEvents = async (req, res) => {
   try {
-    const events = await Event.find({ status: 'active' }).sort({ date: 1 });
-    res.json(events);
+    const { search, category, society, from, to, sort, page, limit } = req.query;
+
+    const filter = { status: 'active' };
+
+    // Upcoming events only, unless a start date is given
+    const fromDate = from ? parseDate(from) : new Date();
+    filter.date = { $gte: fromDate || new Date() };
+    if (to) {
+      const toDate = parseDate(to);
+      if (toDate) filter.date.$lte = toDate;
+    }
+
+    if (category && category !== 'All') filter.category = String(category);
+    if (society) filter.society = new RegExp(escapeRegex(String(society)), 'i');
+
+    if (search && String(search).trim()) {
+      const rx = new RegExp(escapeRegex(String(search).trim()), 'i');
+      filter.$or = [{ title: rx }, { society: rx }, { venue: rx }];
+    }
+
+    const sorts = {
+      date: { date: 1 },
+      newest: { createdAt: -1 },
+      popular: { registeredCount: -1 },
+    };
+    const sortBy = sorts[sort] || sorts.date;
+
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    const limitNum = Math.min(50, Math.max(1, parseInt(limit) || 12));
+
+    const [events, total] = await Promise.all([
+      Event.find(filter).sort(sortBy).skip((pageNum - 1) * limitNum).limit(limitNum),
+      Event.countDocuments(filter),
+    ]);
+
+    res.json({ events, total, page: pageNum, pages: Math.ceil(total / limitNum) });
   } catch (err) {
     handleError(err, res);
   }
+};
+
+export const getCategories = (req, res) => {
+  res.json(Event.schema.path('category').enumValues);
 };
 
 export const getMyEvents = async (req, res) => {
