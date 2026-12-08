@@ -1,22 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-
-const categories = ['All', 'Academic', 'Tech', 'Sports', 'Cultural', 'Arts', 'Workshops'];
-
-// Temporary mock data. Replaced by API data in commit #21.
-const mockEvents = [
-  { id: 1, category: 'Tech', title: 'Tech Talk: Intro to AI', date: 'Fri, 11 Dec · 5:00 PM', venue: 'Main Auditorium, Block A' },
-  { id: 2, category: 'Academic', title: 'Inter Society Debate Night', date: 'Sat, 12 Dec · 6:30 PM', venue: 'Seminar Hall B' },
-  { id: 3, category: 'Arts', title: 'Photography Walk', date: 'Sun, 13 Dec · 9:00 AM', venue: 'Campus Gardens' },
-  { id: 4, category: 'Sports', title: 'Annual Sports Gala', date: 'Wed, 16 Dec · 3:00 PM', venue: 'Sports Complex' },
-];
+import EventCard from '../components/EventCard.jsx';
+import { mockEvents } from '../api/mockData.js';
+import { CATEGORIES } from '../utils/constants.js';
 
 function Home() {
   const [active, setActive] = useState('All');
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
 
-  const shown = active === 'All' ? mockEvents : mockEvents.filter((e) => e.category === active);
+  const shown = (active === 'All' ? mockEvents : mockEvents.filter((e) => e.category === active)).slice(0, 4);
 
   const onSearch = (e) => {
     e.preventDefault();
@@ -51,7 +44,7 @@ function Home() {
         </div>
 
         <div className="chips" role="group" aria-label="Filter by category">
-          {categories.map((c) => (
+          {CATEGORIES.map((c) => (
             <button
               key={c}
               type="button"
@@ -66,17 +59,7 @@ function Home() {
 
         <div className="event-grid">
           {shown.map((e) => (
-            <article key={e.id} className="event-card">
-              <div className={`event-banner banner-${e.category.toLowerCase()}`}>
-                <span className="badge">{e.category}</span>
-              </div>
-              <div className="event-body">
-                <h3>{e.title}</h3>
-                <p className="muted">{e.date}</p>
-                <p className="muted">{e.venue}</p>
-                <Link to={`/events/${e.id}`} className="btn btn-outline btn-block">View Details</Link>
-              </div>
-            </article>
+            <EventCard key={e._id} event={e} />
           ))}
         </div>
       </section>

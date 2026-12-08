@@ -1,0 +1,1 @@
+export const CATEGORIES = ['All', 'Academic', 'Tech', 'Sports', 'Cultural', 'Arts', 'Workshops'];
