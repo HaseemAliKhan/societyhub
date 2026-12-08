@@ -70,3 +70,19 @@
   .details-card { position: static; }
   .details-banner { height: 180px; }
 }
+
+.auth-wrap { display: flex; justify-content: center; padding: 40px 16px; }
+.auth-card { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 6px; }
+.auth-card h1 { font-size: 24px; }
+.auth-card label { font-size: 13px; font-weight: 600; margin-top: 10px; }
+.auth-card input, .auth-card select {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: 8px; font: 400 14px 'Inter', sans-serif; background: var(--white);
+}
+.auth-card .btn-wide { margin-top: 18px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-error {
+  background: #fde4e4; color: #9b1c1c; padding: 10px 12px;
+  border-radius: 8px; font-size: 13px; margin-top: 8px;
+}
+@media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
