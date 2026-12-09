@@ -1,16 +1,26 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import Logo from './Logo.jsx';
-
-const links = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/events', label: 'Events' },
-  { to: '/my-tickets', label: 'My Tickets' },
-];
+import { useAuth } from '../context/useAuth.js';
 
 function Header() {
   const [open, setOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const close = () => setOpen(false);
+
+  const links = [
+    { to: '/', label: 'Home', end: true },
+    { to: '/events', label: 'Events' },
+    ...(user?.role === 'student' ? [{ to: '/my-tickets', label: 'My Tickets' }] : []),
+    ...(user?.role === 'organizer' ? [{ to: '/create-event', label: 'Create Event' }] : []),
+  ];
+
+  const onLogout = () => {
+    logout();
+    close();
+    navigate('/');
+  };
 
   return (
     <header className="site-header">
@@ -46,8 +56,17 @@ function Header() {
             </ul>
           </nav>
           <div className="auth-links">
-            <Link to="/login" className="btn btn-outline" onClick={close}>Login</Link>
-            <Link to="/signup" className="btn" onClick={close}>Sign Up</Link>
+            {user ? (
+              <>
+                <span className="user-name">{user.name}</span>
+                <button type="button" className="btn btn-outline" onClick={onLogout}>Logout</button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-outline" onClick={close}>Login</Link>
+                <Link to="/signup" className="btn" onClick={close}>Sign Up</Link>
+              </>
+            )}
           </div>
         </div>
       </div>

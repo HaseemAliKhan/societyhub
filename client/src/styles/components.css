@@ -48,3 +48,5 @@ main { flex: 1; }
   .nav-list { flex-direction: column; margin: 0; }
   .auth-links .btn { flex: 1; text-align: center; }
 }
+
+.user-name { align-self: center; font-size: 14px; font-weight: 600; color: var(--navy); }

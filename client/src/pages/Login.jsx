@@ -1,20 +1,33 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/useAuth.js';
+import { errorMessage } from '../api/client.js';
 
 function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     if (!form.email || !form.password) {
       setError('Please enter your email and password.');
       return;
     }
     setError('');
-    // Connected to the login API in commit #20
+    setBusy(true);
+    try {
+      const user = await login(form.email, form.password);
+      navigate(user.role === 'organizer' ? '/create-event' : '/my-tickets');
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -33,7 +46,9 @@ function Login() {
         <input id="password" name="password" type="password" autoComplete="current-password"
           value={form.password} onChange={onChange} required />
 
-        <button type="submit" className="btn btn-wide">Log In</button>
+        <button type="submit" className="btn btn-wide" disabled={busy}>
+          {busy ? 'Logging in…' : 'Log In'}
+        </button>
         <p className="small muted center">
           New here? <Link to="/signup" className="link-blue">Create an account</Link>
         </p>

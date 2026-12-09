@@ -1,15 +1,20 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/useAuth.js';
+import { errorMessage } from '../api/client.js';
 
 function Signup() {
   const [form, setForm] = useState({
     name: '', email: '', password: '', program: '', batch: '', role: 'student', societyName: '',
   });
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const { register } = useAuth();
+  const navigate = useNavigate();
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.password) {
       setError('Name, email and password are required.');
@@ -23,8 +28,17 @@ function Signup() {
       setError('Society name is required for organizers.');
       return;
     }
+
     setError('');
-    // Connected to the register API in commit #20
+    setBusy(true);
+    try {
+      const user = await register(form);
+      navigate(user.role === 'organizer' ? '/create-event' : '/my-tickets');
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -70,7 +84,10 @@ function Signup() {
           </>
         )}
 
-        <button type="submit" className="btn btn-wide">Sign Up</button>
+        <button type="submit" className="btn btn-wide" disabled={busy}>
+          {busy ? 'Creating account…' : 'Sign Up'}
+        </button>
+
         <p className="small muted center">
           Already have an account? <Link to="/login" className="link-blue">Log in</Link>
         </p>

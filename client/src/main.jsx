@@ -5,11 +5,15 @@ import App from './App.jsx';
 import './styles/global.css';
 import './styles/components.css';
 import './styles/pages.css';
+import { AuthProvider } from './context/AuthContext.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
+     <AuthProvider>
       <App />
+    </AuthProvider>
     </BrowserRouter>
   </StrictMode>
+  
 );
