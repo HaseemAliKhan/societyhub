@@ -39,7 +39,8 @@ img { max-width: 100%; display: block; }
 .btn-outline { background: var(--white); color: var(--text); border-color: var(--border); }
 .btn-outline:hover { background: var(--bg); }
 
-:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.site-footer :focus-visible { outline-color: var(--amber); }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px;

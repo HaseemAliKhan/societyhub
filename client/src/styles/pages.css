@@ -86,3 +86,16 @@
   border-radius: 8px; font-size: 13px; margin-top: 8px;
 }
 @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+
+/* ---- Fixes ---- */
+.banner-tech { background: linear-gradient(120deg, var(--blue), #5b9be6); }
+
+/* Equal-height event cards, button pinned to the bottom */
+.event-card { display: flex; flex-direction: column; }
+.event-body { flex: 1; }
+.event-body .btn-block { margin-top: auto; }
+.event-body p:last-of-type { margin-bottom: 12px; }
+
+/* Better contrast */
+.btn:disabled { background: #667085; border-color: #667085; }
+.hero :focus-visible { outline-color: var(--white); }
