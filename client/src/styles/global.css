@@ -46,3 +46,13 @@ img { max-width: 100%; display: block; }
   position: absolute; width: 1px; height: 1px;
   overflow: hidden; clip: rect(0 0 0 0);
 }
+
+/* Respect users who turn off animations */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Larger tap targets on touch screens */
+@media (max-width: 768px) {
+  .btn, .chip, .nav-link { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}

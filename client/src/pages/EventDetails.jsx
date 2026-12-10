@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client.js';
 import { useAuth } from '../context/useAuth.js';
 import { formatLongDate, formatTime, formatShortDate } from '../utils/format.js';
+import { useTitle } from '../utils/useTitle.js';
 
 function EventDetails() {
   const { id } = useParams();
@@ -11,6 +12,7 @@ function EventDetails() {
   const [state, setState] = useState({ id: '', event: null });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text }
+  useTitle(state.event?.title);
 
   useEffect(() => {
     let ignore = false;

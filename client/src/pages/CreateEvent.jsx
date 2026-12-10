@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../api/client.js';
 import { CATEGORIES } from '../utils/constants.js';
 import { formatEventDate } from '../utils/format.js';
+import { useTitle } from '../utils/useTitle.js';
 
 const EMPTY = {
   title: '', description: '', category: 'Tech', date: '',
@@ -24,6 +25,7 @@ function CreateEvent() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  useTitle('Manage Events');
 
   useEffect(() => {
     let ignore = false;

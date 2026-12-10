@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import EventCard from '../components/EventCard.jsx';
 import api, { errorMessage } from '../api/client.js';
 import { CATEGORIES } from '../utils/constants.js';
+import { useTitle } from '../utils/useTitle.js';
 
 function Events() {
   const [params, setParams] = useSearchParams();
@@ -10,6 +11,7 @@ function Events() {
   const category = params.get('category') || 'All';
   const key = `${search}|${category}`;
   const [result, setResult] = useState({ key: '', events: [], error: '' });
+  useTitle('Events');
 
   const setParam = (name, value) => {
     const next = new URLSearchParams(params);

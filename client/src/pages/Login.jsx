@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import { errorMessage } from '../api/client.js';
+import { useTitle } from '../utils/useTitle.js';
 
 function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
@@ -9,6 +10,7 @@ function Login() {
   const [busy, setBusy] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  useTitle('Log In');
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 

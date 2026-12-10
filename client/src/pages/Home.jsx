@@ -3,12 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import EventCard from "../components/EventCard.jsx";
 import api from "../api/client.js";
 import { CATEGORIES } from "../utils/constants.js";
+import { useTitle } from '../utils/useTitle.js';
 
 function Home() {
   const [active, setActive] = useState("All");
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const [events, setEvents] = useState(null); // null = still loading
+  useTitle('Home');
 
   useEffect(() => {
     api

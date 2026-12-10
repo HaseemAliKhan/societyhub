@@ -4,6 +4,7 @@ import TicketCard from '../components/TicketCard.jsx';
 import Modal from '../components/Modal.jsx';
 import api, { errorMessage } from '../api/client.js';
 import { formatLongDate, formatTime } from '../utils/format.js';
+import { useTitle } from '../utils/useTitle.js';
 
 const FILTERS = ['All', 'Upcoming', 'Past'];
 
@@ -13,6 +14,7 @@ function MyTickets() {
   const [filter, setFilter] = useState('All');
   const [viewing, setViewing] = useState(null);
   const [cancellingId, setCancellingId] = useState('');
+  useTitle('My Tickets');
 
   useEffect(() => {
     api.get('/registrations/mine')

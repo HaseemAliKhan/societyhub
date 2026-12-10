@@ -9,6 +9,7 @@ import Signup from './pages/Signup.jsx';
 import MyTickets from './pages/MyTickets.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import CreateEvent from './pages/CreateEvent.jsx';
+import NotFound from './pages/NotFound.jsx';
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
             path="/create-event"
             element={<ProtectedRoute roles={['organizer', 'admin']}><CreateEvent /></ProtectedRoute>}
           />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
