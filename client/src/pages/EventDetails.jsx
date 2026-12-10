@@ -1,11 +1,30 @@
-import { Link, useParams } from 'react-router-dom';
-import { mockEvents } from '../api/mockData.js';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import api, { errorMessage } from '../api/client.js';
+import { useAuth } from '../context/useAuth.js';
 import { formatLongDate, formatTime, formatShortDate } from '../utils/format.js';
 
 function EventDetails() {
   const { id } = useParams();
-  const event = mockEvents.find((e) => e._id === id); // replaced by an API call in #21
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [state, setState] = useState({ id: '', event: null });
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text }
 
+  useEffect(() => {
+    let ignore = false;
+    api.get(`/events/${id}`)
+      .then((res) => { if (!ignore) setState({ id, event: res.data }); })
+      .catch(() => { if (!ignore) setState({ id, event: null }); });
+    return () => { ignore = true; };
+  }, [id]);
+
+  if (state.id !== id) {
+    return <p className="container section muted">Loading…</p>;
+  }
+
+  const { event } = state;
   if (!event) {
     return (
       <div className="container section">
@@ -19,9 +38,25 @@ function EventDetails() {
   const percent = Math.round((event.registeredCount / event.capacity) * 100);
   const soldOut = seatsLeft <= 0;
   const fillingFast = !soldOut && percent >= 70;
+  const notStudent = user && user.role !== 'student';
 
-  const handleRegister = () => {
-    // Connected to the registration API in commit #21
+  const handleRegister = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api.post(`/registrations/${event._id}`);
+      // Update the seat bar without another request
+      setState((s) => ({ ...s, event: { ...s.event, registeredCount: s.event.registeredCount + 1 } }));
+      setNotice({ type: 'success', text: 'Registration successful! Your QR ticket is now in My Tickets.' });
+    } catch (err) {
+      setNotice({ type: 'error', text: errorMessage(err) });
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -78,9 +113,25 @@ function EventDetails() {
             </div>
           </div>
 
-          <button type="button" className="btn btn-wide" disabled={soldOut} onClick={handleRegister}>
-            {soldOut ? 'Sold Out' : 'Register Now'}
+          {notice && (
+            <p
+              className={notice.type === 'success' ? 'notice-success' : 'form-error'}
+              role={notice.type === 'success' ? 'status' : 'alert'}
+            >
+              {notice.text}{' '}
+              {notice.type === 'success' && <Link to="/my-tickets" className="link-blue">View My Tickets</Link>}
+            </p>
+          )}
+
+          <button
+            type="button"
+            className="btn btn-wide"
+            disabled={soldOut || busy || notStudent}
+            onClick={handleRegister}
+          >
+            {soldOut ? 'Sold Out' : busy ? 'Registering…' : user ? 'Register Now' : 'Log in to Register'}
           </button>
+          {notStudent && <p className="small muted center">Only student accounts can register for events.</p>}
           {event.registrationDeadline && (
             <p className="small muted center">
               Registration closes on {formatShortDate(event.registrationDeadline)}. Your ticket will appear in My Tickets.

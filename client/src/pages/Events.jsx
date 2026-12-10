@@ -1,27 +1,41 @@
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import EventCard from '../components/EventCard.jsx';
-import { mockEvents } from '../api/mockData.js';
+import api, { errorMessage } from '../api/client.js';
 import { CATEGORIES } from '../utils/constants.js';
 
 function Events() {
   const [params, setParams] = useSearchParams();
   const search = params.get('search') || '';
   const category = params.get('category') || 'All';
+  const key = `${search}|${category}`;
+  const [result, setResult] = useState({ key: '', events: [], error: '' });
 
-  const setParam = (key, value) => {
+  const setParam = (name, value) => {
     const next = new URLSearchParams(params);
-    if (value && value !== 'All') next.set(key, value);
-    else next.delete(key);
+    if (value && value !== 'All') next.set(name, value);
+    else next.delete(name);
     setParams(next, { replace: true });
   };
 
-  // Client-side filtering for now. Replaced by a DB-driven API query in #21.
-  const q = search.trim().toLowerCase();
-  const shown = mockEvents.filter((e) => {
-    const matchCategory = category === 'All' || e.category === category;
-    const matchText = !q || [e.title, e.society, e.venue].some((f) => f.toLowerCase().includes(q));
-    return matchCategory && matchText;
-  });
+  // Search and filtering happen on the server (database query)
+  useEffect(() => {
+    let ignore = false;
+    api
+      .get('/events', {
+        params: {
+          search: search.trim() || undefined,
+          category: category !== 'All' ? category : undefined,
+          limit: 50,
+        },
+      })
+      .then((res) => { if (!ignore) setResult({ key, events: res.data.events, error: '' }); })
+      .catch((err) => { if (!ignore) setResult({ key, events: [], error: errorMessage(err) }); });
+    return () => { ignore = true; };
+  }, [search, category, key]);
+
+  const loading = result.key !== key;
+  const shown = result.events;
 
   return (
     <div className="container section">
@@ -53,17 +67,18 @@ function Events() {
         ))}
       </div>
 
+      {result.error && <p className="form-error" role="alert">{result.error}</p>}
+
       <p className="muted" aria-live="polite">
-        {shown.length} {shown.length === 1 ? 'event' : 'events'} found
+        {loading ? 'Loading events…' : `${shown.length} ${shown.length === 1 ? 'event' : 'events'} found`}
       </p>
 
-      {shown.length > 0 ? (
+      {!loading && shown.length > 0 && (
         <div className="event-grid">
-          {shown.map((e) => (
-            <EventCard key={e._id} event={e} />
-          ))}
+          {shown.map((e) => <EventCard key={e._id} event={e} />)}
         </div>
-      ) : (
+      )}
+      {!loading && !result.error && shown.length === 0 && (
         <p className="empty-state">No events match your search. Try a different keyword or category.</p>
       )}
     </div>

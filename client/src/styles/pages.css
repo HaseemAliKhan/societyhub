@@ -99,3 +99,8 @@
 /* Better contrast */
 .btn:disabled { background: #667085; border-color: #667085; }
 .hero :focus-visible { outline-color: var(--white); }
+
+.notice-success {
+  background: #e3f6ea; color: #14532d; padding: 10px 12px;
+  border-radius: 8px; font-size: 13px; margin-bottom: 12px;
+}
