@@ -6,6 +6,9 @@ import Events from './pages/Events.jsx';
 import EventDetails from './pages/EventDetails.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
+import MyTickets from './pages/MyTickets.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import CreateEvent from './pages/CreateEvent.jsx';
 
 function App() {
   return (
@@ -19,6 +22,14 @@ function App() {
           <Route path="/events/:id" element={<EventDetails />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route 
+            path="/my-tickets" 
+            element={<ProtectedRoute roles={['student']}><MyTickets /></ProtectedRoute>} 
+          />
+          <Route
+            path="/create-event"
+            element={<ProtectedRoute roles={['organizer', 'admin']}><CreateEvent /></ProtectedRoute>}
+          />
         </Routes>
       </main>
       <Footer />
