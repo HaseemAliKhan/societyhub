@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import Event from '../models/Event.js';
+import Registration from '../models/Registration.js';
 
 // Only these fields can be set by the client (registeredCount and createdBy are protected)
 const EDITABLE = ['title', 'description', 'category', 'date', 'venue', 'capacity', 'registrationDeadline', 'posterUrl', 'status'];
@@ -146,6 +147,7 @@ export const deleteEvent = async (req, res) => {
   try {
     const event = await findOwnedEvent(req, res);
     if (!event) return;
+    await Registration.deleteMany({ event: event._id });
     await event.deleteOne();
     res.json({ message: 'Event deleted.' });
   } catch (err) {
