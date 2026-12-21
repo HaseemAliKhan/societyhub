@@ -13,7 +13,10 @@ function Header() {
     { to: '/', label: 'Home', end: true },
     { to: '/events', label: 'Events' },
     ...(user?.role === 'student' ? [{ to: '/my-tickets', label: 'My Tickets' }] : []),
-    ...(user?.role === 'organizer' ? [{ to: '/create-event', label: 'Create Event' }] : []),
+    ...(user?.role === 'organizer' ? [
+      { to: '/create-event', label: 'Create Event' },
+      { to: '/scan', label: 'Scan Tickets' },
+    ] : []),
   ];
 
   const onLogout = () => {
