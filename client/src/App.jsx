@@ -1,21 +1,24 @@
-import { Routes, Route } from 'react-router-dom';
-import Header from './components/Header.jsx';
-import Footer from './components/Footer.jsx';
-import Home from './pages/Home.jsx';
-import Events from './pages/Events.jsx';
-import EventDetails from './pages/EventDetails.jsx';
-import Login from './pages/Login.jsx';
-import Signup from './pages/Signup.jsx';
-import MyTickets from './pages/MyTickets.jsx';
-import ProtectedRoute from './components/ProtectedRoute.jsx';
-import CreateEvent from './pages/CreateEvent.jsx';
-import NotFound from './pages/NotFound.jsx';
-import Scanner from './pages/Scanner.jsx';
+import { Routes, Route } from "react-router-dom";
+import Header from "./components/Header.jsx";
+import Footer from "./components/Footer.jsx";
+import Home from "./pages/Home.jsx";
+import Events from "./pages/Events.jsx";
+import EventDetails from "./pages/EventDetails.jsx";
+import Login from "./pages/Login.jsx";
+import Signup from "./pages/Signup.jsx";
+import MyTickets from "./pages/MyTickets.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import CreateEvent from "./pages/CreateEvent.jsx";
+import NotFound from "./pages/NotFound.jsx";
+import Scanner from "./pages/Scanner.jsx";
+import Attendees from "./pages/Attendees.jsx";
 
 function App() {
   return (
     <>
-      <a href="#main" className="skip-link">Skip to main content</a>
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
       <Header />
       <main id="main">
         <Routes>
@@ -24,16 +27,39 @@ function App() {
           <Route path="/events/:id" element={<EventDetails />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route 
-            path="/my-tickets" 
-            element={<ProtectedRoute roles={['student']}><MyTickets /></ProtectedRoute>} 
+          <Route
+            path="/my-tickets"
+            element={
+              <ProtectedRoute roles={["student"]}>
+                <MyTickets />
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/create-event"
-            element={<ProtectedRoute roles={['organizer', 'admin']}><CreateEvent /></ProtectedRoute>}
+            element={
+              <ProtectedRoute roles={["organizer", "admin"]}>
+                <CreateEvent />
+              </ProtectedRoute>
+            }
           />
           <Route path="*" element={<NotFound />} />
-          <Route path="/scan" element={<ProtectedRoute roles={['organizer', 'admin']}><Scanner /></ProtectedRoute>} />
+          <Route
+            path="/scan"
+            element={
+              <ProtectedRoute roles={["organizer", "admin"]}>
+                <Scanner />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/events/:id/attendees"
+            element={
+              <ProtectedRoute roles={["organizer", "admin"]}>
+                <Attendees />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </main>
       <Footer />

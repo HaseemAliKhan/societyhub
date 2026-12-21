@@ -180,6 +180,7 @@ function CreateEvent() {
                     <p className="small muted">{ev.registeredCount} of {ev.capacity} seats booked</p>
                   </div>
                   <div className="manage-actions">
+                    <Link to={`/events/${ev._id}/attendees`} className="btn btn-outline">Attendees</Link>
                     <button type="button" className="btn btn-outline" onClick={() => onEdit(ev)}>Edit</button>
                     <button type="button" className="btn btn-outline" onClick={() => onDelete(ev)}>Delete</button>
                   </div>
