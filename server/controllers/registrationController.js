@@ -116,3 +116,90 @@ export const cancelRegistration = async (req, res) => {
     res.status(500).json({ message: 'Server error. Please try again.' });
   }
 };
+
+const isOwner = (event, user) => event.createdBy.equals(user._id) || user.role === 'admin';
+
+// POST /api/registrations/checkin   { code }   (organizer/admin)
+export const checkIn = async (req, res) => {
+  try {
+    const code = String(req.body.code || '').trim();
+    if (!code) return res.status(400).json({ message: 'No ticket code provided.' });
+
+    const reg = await Registration.findOne({ ticketCode: code })
+      .populate('user', 'name program batch')
+      .populate('event', 'title createdBy');
+    if (!reg || !reg.event) return res.status(404).json({ message: 'Invalid ticket. Code not recognised.' });
+    if (!isOwner(reg.event, req.user)) {
+      return res.status(403).json({ message: 'This ticket is for an event you do not manage.' });
+    }
+    if (reg.status === 'cancelled') return res.status(400).json({ message: 'This ticket was cancelled.' });
+    if (reg.status === 'attended') {
+      return res.status(409).json({ message: `Already used at ${reg.checkedInAt.toLocaleTimeString('en-GB')}.` });
+    }
+
+    // Atomic: only one scan can flip confirmed -> attended
+    const updated = await Registration.findOneAndUpdate(
+      { _id: reg._id, status: 'confirmed' },
+      { status: 'attended', checkedInAt: new Date() },
+      { new: true }
+    );
+    if (!updated) return res.status(409).json({ message: 'Already used.' });
+
+    res.json({
+      message: 'Check-in successful.',
+      student: reg.user?.name, program: reg.user?.program, batch: reg.user?.batch,
+      event: reg.event.title, ticketId: reg.ticketId,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error. Please try again.' });
+  }
+};
+
+// GET /api/registrations/event/:eventId   (organizer/admin)
+export const getAttendees = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.eventId)) return res.status(404).json({ message: 'Event not found.' });
+    const event = await Event.findById(req.params.eventId);
+    if (!event) return res.status(404).json({ message: 'Event not found.' });
+    if (!isOwner(event, req.user)) return res.status(403).json({ message: 'You can only view your own events.' });
+
+    const regs = await Registration.find({ event: event._id, status: { $ne: 'cancelled' } })
+      .populate('user', 'name email program batch')
+      .sort({ createdAt: 1 });
+
+    const attendees = regs.map((r) => ({
+      _id: r._id, name: r.user?.name, email: r.user?.email, program: r.user?.program,
+      batch: r.user?.batch, status: r.status, checkedInAt: r.checkedInAt, ticketId: r.ticketId,
+    }));
+    res.json({
+      event: { _id: event._id, title: event.title, date: event.date, capacity: event.capacity },
+      attendees,
+      checkedIn: attendees.filter((a) => a.status === 'attended').length,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error. Please try again.' });
+  }
+};
+
+// PATCH /api/registrations/:id/checkin   (manual check-in, organizer/admin)
+export const manualCheckIn = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Ticket not found.' });
+    const reg = await Registration.findById(req.params.id).populate('event', 'createdBy');
+    if (!reg || !reg.event) return res.status(404).json({ message: 'Ticket not found.' });
+    if (!isOwner(reg.event, req.user)) return res.status(403).json({ message: 'You can only manage your own events.' });
+
+    const updated = await Registration.findOneAndUpdate(
+      { _id: reg._id, status: 'confirmed' },
+      { status: 'attended', checkedInAt: new Date() },
+      { new: true }
+    );
+    if (!updated) return res.status(400).json({ message: 'Only confirmed tickets can be checked in.' });
+    res.json({ message: 'Checked in.', status: 'attended', checkedInAt: updated.checkedInAt });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error. Please try again.' });
+  }
+};
