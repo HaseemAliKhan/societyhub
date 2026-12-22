@@ -214,3 +214,37 @@ export const getPoster = async (req, res) => {
     handleError(err, res);
   }
 };
+
+// GET /api/events/mine/summary   (organizer/admin): registrations vs attendance per own event
+export const getOrganizerSummary = async (req, res) => {
+  try {
+    const events = await Event.find({ createdBy: req.user._id }).sort({ date: -1 });
+    const rows = await Registration.aggregate([
+      { $match: { event: { $in: events.map((e) => e._id) }, status: { $ne: 'cancelled' } } },
+      { $group: {
+        _id: '$event',
+        registered: { $sum: 1 },
+        attended: { $sum: { $cond: [{ $eq: ['$status', 'attended'] }, 1, 0] } },
+      } },
+    ]);
+    const byId = Object.fromEntries(rows.map((r) => [String(r._id), r]));
+
+    const items = events.map((e) => ({
+      _id: e._id, title: e.title, date: e.date, capacity: e.capacity,
+      registered: byId[String(e._id)]?.registered || 0,
+      attended: byId[String(e._id)]?.attended || 0,
+    }));
+    const registered = items.reduce((n, i) => n + i.registered, 0);
+    const attended = items.reduce((n, i) => n + i.attended, 0);
+
+    res.json({
+      items,
+      totals: {
+        events: items.length, registered, attended,
+        attendanceRate: registered ? Math.round((attended / registered) * 100) : 0,
+      },
+    });
+  } catch (err) {
+    handleError(err, res);
+  }
+};

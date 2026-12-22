@@ -2,7 +2,7 @@ import express from 'express';
 
 import {
   getEvents, getMyEvents, getEvent, createEvent, updateEvent, deleteEvent, getCategories,
-  uploadEventPoster,
+  uploadEventPoster, getOrganizerSummary,
 } from '../controllers/eventController.js';
 import { protect, authorize } from '../middleware/auth.js';
 import { uploadPoster } from '../middleware/upload.js';
@@ -12,6 +12,7 @@ const organizerOnly = [protect, authorize('organizer', 'admin')];
 
 router.get('/', getEvents);
 router.get('/categories', getCategories);
+router.get('/mine/summary', ...organizerOnly, getOrganizerSummary);
 router.get('/mine', ...organizerOnly, getMyEvents); // must stay above '/:id'
 router.get('/:id', getEvent);
 router.post('/', ...organizerOnly, createEvent);
