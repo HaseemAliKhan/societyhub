@@ -207,3 +207,9 @@
   font: 400 14px 'Inter', sans-serif; background: var(--white);
 }
 .auth-card input[type="file"] { padding: 8px; }
+
+.chart-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.chart-item { display: flex; flex-direction: column; gap: 8px; }
+.chart-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.chart-row .bar { margin: 4px 0 0; height: 10px; }
+.bar-fill-green { background: #2e9d5b; }
