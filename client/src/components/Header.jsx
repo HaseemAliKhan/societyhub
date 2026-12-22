@@ -14,11 +14,12 @@ function Header() {
     { to: '/events', label: 'Events' },
     { to: '/societies', label: 'Societies' },
     ...(user?.role === 'student' ? [{ to: '/my-tickets', label: 'My Tickets' }] : []),
-    ...(user?.role === 'organizer' ? [
-      { to: '/create-event', label: 'Create Event' },
-      { to: '/scan', label: 'Scan Tickets' },
-      { to: '/my-society', label: 'My Society' },
-    ] : []),
+  ...(user?.role === 'organizer' ? [
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/create-event', label: 'Events' },
+  { to: '/scan', label: 'Scan' },
+  { to: '/my-society', label: 'My Society' },
+] : []),
     ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
   ];
 

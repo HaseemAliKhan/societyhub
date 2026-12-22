@@ -147,6 +147,10 @@ function CreateEvent() {
     <div className="container section">
       <h1 className="page-title">Manage Events</h1>
       <p className="muted">Create events and manage the ones your society has posted.</p>
+      <p className="small">
+  <Link to="/dashboard" className="link-blue">View dashboard</Link> ·{' '}
+  <Link to="/scan" className="link-blue">Scan tickets</Link>
+</p>
 
       <div className="manage-layout">
         <form className="card auth-card" onSubmit={onSubmit} noValidate>

@@ -213,3 +213,5 @@
 .chart-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .chart-row .bar { margin: 4px 0 0; height: 10px; }
 .bar-fill-green { background: #2e9d5b; }
+
+.nav-list { flex-wrap: wrap; justify-content: center; }
