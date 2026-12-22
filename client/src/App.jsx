@@ -15,6 +15,7 @@ import Attendees from "./pages/Attendees.jsx";
 import Societies from "./pages/Societies.jsx";
 import SocietyDetail from "./pages/SocietyDetail.jsx";
 import Admin from './pages/Admin.jsx';
+import MySociety from './pages/MySociety.jsx';
 
 function App() {
   return (
@@ -67,6 +68,7 @@ function App() {
           <Route path="/societies/:id" element={<SocietyDetail />} />
           <Route path="/admin" element={<ProtectedRoute roles={['admin']}><Admin /></ProtectedRoute>} />
         </Routes>
+        <Route path="/my-society" element={<ProtectedRoute roles={['organizer']}><MySociety /></ProtectedRoute>} />
       </main>
       <Footer />
     </>
