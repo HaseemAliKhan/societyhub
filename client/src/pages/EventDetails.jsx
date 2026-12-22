@@ -71,9 +71,10 @@ function EventDetails() {
       <div className="details-layout">
         <div>
           <div
-            className={`details-banner banner-${event.category.toLowerCase()}`}
+            className={`details-banner banner-${event.category.toLowerCase()}${event.posterUrl ? ' has-poster' : ''}`}
+            style={event.posterUrl ? { backgroundImage: `url(${event.posterUrl})` } : undefined}
             role="img"
-            aria-label={`${event.title} event banner`}
+            aria-label={`${event.title} event poster`}
           />
           <span className="badge badge-blue">{event.category}</span>
           <h1 className="details-title">{event.title}</h1>

@@ -9,18 +9,28 @@ function Events() {
   const [params, setParams] = useSearchParams();
   const search = params.get('search') || '';
   const category = params.get('category') || 'All';
-  const key = `${search}|${category}`;
-  const [result, setResult] = useState({ key: '', events: [], error: '' });
+  const society = params.get('society') || '';
+  const from = params.get('from') || '';
+  const to = params.get('to') || '';
+  const sort = params.get('sort') || 'date';
+  const key = [search, category, society, from, to, sort].join('|');
+
+  const [societies, setSocieties] = useState([]);
+  const [result, setResult] = useState({ key: null, events: [], error: '' });
   useTitle('Events');
 
   const setParam = (name, value) => {
     const next = new URLSearchParams(params);
-    if (value && value !== 'All') next.set(name, value);
+    if (value && value !== 'All' && !(name === 'sort' && value === 'date')) next.set(name, value);
     else next.delete(name);
     setParams(next, { replace: true });
   };
 
-  // Search and filtering happen on the server (database query)
+  useEffect(() => {
+    api.get('/societies').then((res) => setSocieties(res.data)).catch(() => setSocieties([]));
+  }, []);
+
+  // Every filter is applied by the server (database query)
   useEffect(() => {
     let ignore = false;
     api
@@ -28,16 +38,21 @@ function Events() {
         params: {
           search: search.trim() || undefined,
           category: category !== 'All' ? category : undefined,
+          society: society || undefined,
+          from: from || undefined,
+          to: to || undefined,
+          sort,
           limit: 50,
         },
       })
       .then((res) => { if (!ignore) setResult({ key, events: res.data.events, error: '' }); })
       .catch((err) => { if (!ignore) setResult({ key, events: [], error: errorMessage(err) }); });
     return () => { ignore = true; };
-  }, [search, category, key]);
+  }, [search, category, society, from, to, sort, key]);
 
   const loading = result.key !== key;
   const shown = result.events;
+  const filtered = search || category !== 'All' || society || from || to || sort !== 'date';
 
   return (
     <div className="container section">
@@ -46,27 +61,44 @@ function Events() {
 
       <div className="search-form search-form-light" role="search">
         <label htmlFor="events-search" className="sr-only">Search events</label>
-        <input
-          id="events-search"
-          type="search"
-          placeholder="Search events, societies or venues…"
-          value={search}
-          onChange={(e) => setParam('search', e.target.value)}
-        />
+        <input id="events-search" type="search" placeholder="Search events, societies or venues…"
+          value={search} onChange={(e) => setParam('search', e.target.value)} />
       </div>
 
       <div className="chips" role="group" aria-label="Filter by category">
         {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            type="button"
-            className={`chip${category === c ? ' chip-active' : ''}`}
-            aria-pressed={category === c}
-            onClick={() => setParam('category', c)}
-          >
-            {c}
-          </button>
+          <button key={c} type="button" className={`chip${category === c ? ' chip-active' : ''}`}
+            aria-pressed={category === c} onClick={() => setParam('category', c)}>{c}</button>
         ))}
+      </div>
+
+      <div className="filter-row">
+        <div>
+          <label htmlFor="f-society">Society</label>
+          <select id="f-society" value={society} onChange={(e) => setParam('society', e.target.value)}>
+            <option value="">All societies</option>
+            {societies.map((s) => <option key={s._id} value={s.name}>{s.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="f-from">From</label>
+          <input id="f-from" type="date" value={from} max={to || undefined} onChange={(e) => setParam('from', e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="f-to">To</label>
+          <input id="f-to" type="date" value={to} min={from || undefined} onChange={(e) => setParam('to', e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="f-sort">Sort by</label>
+          <select id="f-sort" value={sort} onChange={(e) => setParam('sort', e.target.value)}>
+            <option value="date">Soonest first</option>
+            <option value="newest">Newly added</option>
+            <option value="popular">Most popular</option>
+          </select>
+        </div>
+        {filtered && (
+          <button type="button" className="btn btn-outline" onClick={() => setParams({}, { replace: true })}>Clear filters</button>
+        )}
       </div>
 
       {result.error && <p className="form-error" role="alert">{result.error}</p>}
@@ -76,12 +108,10 @@ function Events() {
       </p>
 
       {!loading && shown.length > 0 && (
-        <div className="event-grid">
-          {shown.map((e) => <EventCard key={e._id} event={e} />)}
-        </div>
+        <div className="event-grid">{shown.map((e) => <EventCard key={e._id} event={e} />)}</div>
       )}
       {!loading && !result.error && shown.length === 0 && (
-        <p className="empty-state">No events match your search. Try a different keyword or category.</p>
+        <p className="empty-state">No events match your filters. Try different keywords or dates.</p>
       )}
     </div>
   );

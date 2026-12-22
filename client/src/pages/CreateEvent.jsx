@@ -26,6 +26,8 @@ function CreateEvent() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [society, setSociety] = useState(null);
+  const [poster, setPoster] = useState(null);
+  const [posterKey, setPosterKey] = useState(0); // remounts the file input to clear it
   useTitle('Manage Events');
 
   useEffect(() => {
@@ -44,7 +46,7 @@ function CreateEvent() {
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const reset = () => { setForm(EMPTY); setEditingId(''); };
+  const reset = () => { setForm(EMPTY); setEditingId(''); setPoster(null); setPosterKey((k) => k + 1); };
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -67,6 +69,14 @@ function CreateEvent() {
       setError('The registration deadline must be before the event starts.');
       return;
     }
+    if (poster && !['image/jpeg', 'image/png', 'image/webp'].includes(poster.type)) {
+      setError('Poster must be a JPEG, PNG or WebP image.');
+      return;
+    }
+    if (poster && poster.size > 2 * 1024 * 1024) {
+      setError('Poster must be 2 MB or smaller.');
+      return;
+    }
 
     const payload = {
       title: form.title.trim(),
@@ -80,8 +90,19 @@ function CreateEvent() {
 
     setBusy(true);
     try {
-      if (editingId) await api.put(`/events/${editingId}`, payload);
-      else await api.post('/events', payload);
+      const res = editingId ? await api.put(`/events/${editingId}`, payload) : await api.post('/events', payload);
+      if (poster) {
+        try {
+          const fd = new FormData();
+          fd.append('poster', poster);
+          await api.post(`/events/${res.data._id}/poster`, fd);
+        } catch (err) {
+          setError(`Event saved, but the poster could not be uploaded: ${errorMessage(err)}`);
+          setReloadKey((k) => k + 1);
+          setBusy(false);
+          return;
+        }
+      }
       setNotice(editingId ? 'Event updated.' : 'Event created.');
       reset();
       setReloadKey((k) => k + 1);
@@ -170,6 +191,10 @@ function CreateEvent() {
 
           <label htmlFor="venue">Venue</label>
           <input id="venue" name="venue" value={form.venue} onChange={onChange} required />
+
+          <label htmlFor="poster">Poster (optional, JPEG, PNG or WebP, max 2 MB)</label>
+          <input id="poster" key={posterKey} type="file" accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => setPoster(e.target.files[0] || null)} />
 
           <button type="submit" className="btn btn-wide" disabled={busy || blocked}>
             {busy ? 'Saving…' : editingId ? 'Save Changes' : 'Create Event'}

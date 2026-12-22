@@ -198,3 +198,12 @@
 .profile-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: 16px; }
 .profile-layout .auth-card { max-width: none; }
 @media (max-width: 860px) { .profile-layout { grid-template-columns: 1fr; } }
+
+.has-poster { background-size: cover; background-position: center; }
+.filter-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px; }
+.filter-row label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.filter-row select, .filter-row input {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+  font: 400 14px 'Inter', sans-serif; background: var(--white);
+}
+.auth-card input[type="file"] { padding: 8px; }

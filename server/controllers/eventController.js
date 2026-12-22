@@ -54,7 +54,7 @@ export const getEvents = async (req, res) => {
     const fromDate = from ? parseDate(from) : new Date();
     filter.date = { $gte: fromDate || new Date() };
     if (to) {
-      const toDate = parseDate(to);
+      const toDate = parseDate(/^\d{4}-\d{2}-\d{2}$/.test(String(to)) ? `${to}T23:59:59` : to);
       if (toDate) filter.date.$lte = toDate;
     }
 
