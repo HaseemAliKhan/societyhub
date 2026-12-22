@@ -48,6 +48,8 @@ function Login() {
         <input id="password" name="password" type="password" autoComplete="current-password"
           value={form.password} onChange={onChange} required />
 
+        <p className="small"><Link to="/forgot-password" className="link-blue">Forgot password?</Link></p>
+
         <button type="submit" className="btn btn-wide" disabled={busy}>
           {busy ? 'Logging in…' : 'Log In'}
         </button>

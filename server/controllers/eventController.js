@@ -143,6 +143,9 @@ export const updateEvent = async (req, res) => {
       });
     }
 
+    if (updates.date !== undefined && new Date(updates.date).getTime() !== event.date.getTime()) {
+  event.reminderSent = false;
+  }
     event.set(updates);
     await event.save();
     res.json(event);

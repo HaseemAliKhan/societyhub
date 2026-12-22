@@ -17,6 +17,7 @@ const eventSchema = new mongoose.Schema(
     registrationDeadline: { type: Date },
     posterUrl: { type: String, trim: true },
     status: { type: String, enum: ['active', 'cancelled'], default: 'active' },
+    reminderSent: { type: Boolean, default: false },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   },
   { timestamps: true }

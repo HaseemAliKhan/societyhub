@@ -7,6 +7,7 @@ import eventRoutes from './routes/eventRoutes.js';
 import registrationRoutes from './routes/registrationRoutes.js';
 import societyRoutes from './routes/societyRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import { startReminderJob } from './jobs/reminders.js';
 
 dotenv.config();
 connectDB();
@@ -26,4 +27,7 @@ app.get('/api/health', (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  startReminderJob();
+});

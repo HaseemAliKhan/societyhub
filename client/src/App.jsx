@@ -16,6 +16,8 @@ import SocietyDetail from './pages/SocietyDetail.jsx';
 import Admin from './pages/Admin.jsx';
 import MySociety from './pages/MySociety.jsx';
 import NotFound from './pages/NotFound.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
 
 function App() {
   return (
@@ -38,8 +40,9 @@ function App() {
           <Route path="/events/:id/attendees" element={<ProtectedRoute roles={['organizer', 'admin']}><Attendees /></ProtectedRoute>} />
           <Route path="/my-society" element={<ProtectedRoute roles={['organizer']}><MySociety /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute roles={['admin']}><Admin /></ProtectedRoute>} />
-
           <Route path="*" element={<NotFound />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
         </Routes>
       </main>
       <Footer />
