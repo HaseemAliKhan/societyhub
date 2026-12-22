@@ -1,15 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client.js';
 import { useTitle } from '../utils/useTitle.js';
 
 function ResetPassword() {
   const { token } = useParams();
+  const [link, setLink] = useState('checking'); // checking | valid | invalid
   const [form, setForm] = useState({ password: '', confirm: '' });
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   useTitle('Reset Password');
+
+  // Check the link as soon as the page opens
+  useEffect(() => {
+    let ignore = false;
+    api.get(`/auth/reset/${token}`)
+      .then(() => { if (!ignore) setLink('valid'); })
+      .catch(() => { if (!ignore) setLink('invalid'); });
+    return () => { ignore = true; };
+  }, [token]);
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -34,6 +44,20 @@ function ResetPassword() {
       setBusy(false);
     }
   };
+
+  if (link === 'checking') return <p className="container section muted">Checking your link…</p>;
+
+  if (link === 'invalid') {
+    return (
+      <div className="container auth-wrap">
+        <div className="card auth-card">
+          <h1>Link not valid</h1>
+          <p className="form-error" role="alert">This reset link is invalid or has expired.</p>
+          <Link to="/forgot-password" className="btn btn-wide">Request a new link</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container auth-wrap">
