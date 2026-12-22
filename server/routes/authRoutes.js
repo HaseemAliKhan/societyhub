@@ -1,6 +1,6 @@
 import express from 'express';
 import {
-  register, login, getMe, forgotPassword, resetPassword, updateProfile, changePassword,
+  register, login, getMe, forgotPassword, resetPassword, checkResetToken, updateProfile, changePassword,
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 

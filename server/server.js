@@ -8,6 +8,7 @@ import registrationRoutes from './routes/registrationRoutes.js';
 import societyRoutes from './routes/societyRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { startReminderJob } from './jobs/reminders.js';
+import { getPoster } from './controllers/eventController.js';
 
 dotenv.config();
 connectDB();
@@ -25,6 +26,7 @@ app.use('/api/admin', adminRoutes);
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', app: 'SocietyHub API' });
 });
+app.get('/api/posters/:id', getPoster);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

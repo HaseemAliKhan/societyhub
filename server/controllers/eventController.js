@@ -2,9 +2,11 @@ import mongoose from 'mongoose';
 import Event from '../models/Event.js';
 import Registration from '../models/Registration.js';
 import Society from '../models/Society.js';
+import Poster from '../models/Poster.js';
+
 
 // Only these fields can be set by the client (registeredCount and createdBy are protected)
-const EDITABLE = ['title', 'description', 'category', 'date', 'venue', 'capacity', 'registrationDeadline', 'posterUrl', 'status'];
+const EDITABLE = ['title', 'description', 'category', 'date', 'venue', 'capacity', 'registrationDeadline', 'status'];
 
 const pick = (obj, keys) =>
   keys.reduce((acc, k) => (obj[k] !== undefined ? { ...acc, [k]: obj[k] } : acc), {});
@@ -144,8 +146,8 @@ export const updateEvent = async (req, res) => {
     }
 
     if (updates.date !== undefined && new Date(updates.date).getTime() !== event.date.getTime()) {
-  event.reminderSent = false;
-  }
+      event.reminderSent = false;
+    }
     event.set(updates);
     await event.save();
     res.json(event);
@@ -159,8 +161,55 @@ export const deleteEvent = async (req, res) => {
     const event = await findOwnedEvent(req, res);
     if (!event) return;
     await Registration.deleteMany({ event: event._id });
+    await Poster.deleteMany({ event: event._id });
     await event.deleteOne();
     res.json({ message: 'Event deleted.' });
+  } catch (err) {
+    handleError(err, res);
+  }
+};
+
+// Check the real file type from its first bytes. The filename and the browser's claim can be faked.
+const detectType = (buf) => {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
+  if (buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP') return 'image/webp';
+  return null; // SVG and everything else is refused, because SVG can carry scripts
+};
+
+// POST /api/events/:id/poster   (multipart field "poster"; owner or admin)
+export const uploadEventPoster = async (req, res) => {
+  try {
+    const event = await findOwnedEvent(req, res);
+    if (!event) return;
+    if (!req.file) return res.status(400).json({ message: 'Choose an image to upload.' });
+
+    const contentType = detectType(req.file.buffer);
+    if (!contentType) return res.status(400).json({ message: 'Only JPEG, PNG or WebP images are allowed.' });
+
+    await Poster.deleteMany({ event: event._id }); // one poster per event
+    const poster = await Poster.create({ event: event._id, data: req.file.buffer, contentType });
+    event.posterUrl = `/api/posters/${poster._id}`;
+    await event.save();
+    res.json(event);
+  } catch (err) {
+    handleError(err, res);
+  }
+};
+
+// GET /api/posters/:id   (public)
+export const getPoster = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).end();
+    const poster = await Poster.findById(req.params.id);
+    if (!poster) return res.status(404).end();
+    res.set({
+      'Content-Type': poster.contentType,
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'public, max-age=86400', // a new upload gets a new id, so caching is safe
+    });
+    res.send(poster.data);
   } catch (err) {
     handleError(err, res);
   }
