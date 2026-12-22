@@ -3,6 +3,8 @@ import mongoose from 'mongoose';
 import User from './models/User.js';
 import Event from './models/Event.js';
 import Registration from './models/Registration.js';
+import Society from './models/Society.js';
+
 
 dotenv.config();
 
@@ -17,8 +19,8 @@ const inDays = (days, hour) => {
 const run = async () => {
   await mongoose.connect(process.env.MONGO_URI);
 
-  // WARNING: this wipes the three collections so the seed can be re-run
-  await Promise.all([User.deleteMany({}), Event.deleteMany({}), Registration.deleteMany({})]);
+  // WARNING: this wipes the four collections so the seed can be re-run
+  await Promise.all([User.deleteMany({}), Event.deleteMany({}), Registration.deleteMany({}), Society.deleteMany({})]);
 
   // User.create runs the password-hashing hook (insertMany would not)
   const acm = await User.create({
@@ -33,6 +35,16 @@ const run = async () => {
     name: 'Sports Lead', email: 'sports@seecs.edu.pk', password: 'password123',
     role: 'organizer', societyName: 'Sports Society',
   });
+  const drama = await User.create({
+    name: 'Drama Lead', email: 'drama@seecs.edu.pk', password: 'password123',
+    role: 'organizer', societyName: 'Drama & Music Society',
+  });
+  await Society.insertMany([
+    { name: 'ACM Student Chapter', description: 'Talks, workshops and competitions in computing.', contactEmail: 'acm@seecs.edu.pk', status: 'approved', owner: acm._id },
+    { name: 'Photography Society', description: 'Photo walks, exhibitions and editing sessions.', contactEmail: 'photo@seecs.edu.pk', status: 'approved', owner: photo._id },
+    { name: 'Sports Society', description: 'Inter-department tournaments and fitness events.', contactEmail: 'sports@seecs.edu.pk', status: 'approved', owner: sports._id },
+    { name: 'Drama & Music Society', description: 'Open mics, plays and concerts.', contactEmail: 'drama@seecs.edu.pk', status: 'pending', owner: drama._id },
+  ]);
   const student = await User.create({
     name: 'Test Student', email: 'student@seecs.edu.pk', password: 'password123',
     program: 'BSCS', batch: '2023',
@@ -53,7 +65,7 @@ const run = async () => {
   await Registration.create({ user: student._id, event: events[0]._id });
 
   console.log('Seed complete. Logins (password: password123):');
-  console.log('  student@seecs.edu.pk | acm@seecs.edu.pk | photo@seecs.edu.pk | sports@seecs.edu.pk | admin@seecs.edu.pk');
+  console.log('  student@seecs.edu.pk | acm@seecs.edu.pk | photo@seecs.edu.pk | sports@seecs.edu.pk | drama@seecs.edu.pk (pending society) | admin@seecs.edu.pk');
   await mongoose.disconnect();
 };
 
