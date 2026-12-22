@@ -17,6 +17,7 @@ function Header() {
     ...(user?.role === 'organizer' ? [
       { to: '/create-event', label: 'Create Event' },
       { to: '/scan', label: 'Scan Tickets' },
+      { to: '/my-society', label: 'My Society' },
     ] : []),
     ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
   ];
