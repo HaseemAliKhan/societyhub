@@ -13,5 +13,6 @@ router.post('/reset/:token', resetPassword);
 router.get('/me', protect, getMe);
 router.put('/profile', protect, updateProfile);
 router.put('/password', protect, changePassword);
+router.get('/reset/:token', checkResetToken);
 
 export default router;

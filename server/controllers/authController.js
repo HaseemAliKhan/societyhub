@@ -180,3 +180,16 @@ export const changePassword = async (req, res) => {
     res.status(500).json({ message: 'Server error. Please try again.' });
   }
 };
+
+// GET /api/auth/reset/:token: lets the page check a link before showing the form
+export const checkResetToken = async (req, res) => {
+  try {
+    const hash = crypto.createHash('sha256').update(String(req.params.token)).digest('hex');
+    const user = await User.findOne({ resetTokenHash: hash, resetTokenExpires: { $gt: new Date() } }).select('_id');
+    if (!user) return res.status(400).json({ message: 'This reset link is invalid or has expired.' });
+    res.json({ valid: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error. Please try again.' });
+  }
+};
