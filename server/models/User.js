@@ -20,6 +20,7 @@ const userSchema = new mongoose.Schema(
       default: 'student',
     },
     societyName: { type: String, trim: true },
+    active: { type: Boolean, default: true },
   },
   { timestamps: true }
 );

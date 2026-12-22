@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Event from '../models/Event.js';
 import Registration from '../models/Registration.js';
+import Society from '../models/Society.js';
 
 // Only these fields can be set by the client (registeredCount and createdBy are protected)
 const EDITABLE = ['title', 'description', 'category', 'date', 'venue', 'capacity', 'registrationDeadline', 'posterUrl', 'status'];
@@ -112,7 +113,14 @@ export const getEvent = async (req, res) => {
 
 export const createEvent = async (req, res) => {
   try {
-    const society = req.user.societyName || req.body.society;
+    let society = req.body.society;
+    if (req.user.role === 'organizer') {
+      const soc = await Society.findOne({ owner: req.user._id });
+      if (!soc || soc.status !== 'approved') {
+        return res.status(403).json({ message: 'Your society must be approved by an admin before you can post events.' });
+      }
+      society = soc.name;
+    }
     if (!society) return res.status(400).json({ message: 'Society name is required.' });
 
     const data = pick(req.body, EDITABLE.filter((k) => k !== 'status'));

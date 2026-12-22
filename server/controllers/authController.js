@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Society from '../models/Society.js';
 
 const signToken = (user) =>
   jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
@@ -16,7 +17,7 @@ const publicUser = (u) => ({
 
 export const register = async (req, res) => {
   try {
-    const { name, email, password, program, batch, role, societyName } = req.body;
+    const { name, email, password, program, batch, role, societyName, societyDescription, contactEmail } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Name, email and password are required.' });
@@ -30,20 +31,39 @@ export const register = async (req, res) => {
 
     // Admins can never self-register. Only student or organizer is allowed.
     const safeRole = role === 'organizer' ? 'organizer' : 'student';
-    if (safeRole === 'organizer' && !societyName) {
-      return res.status(400).json({ message: 'Society name is required for organizers.' });
+    const socName = String(societyName || '').trim();
+    if (safeRole === 'organizer') {
+      if (!socName) return res.status(400).json({ message: 'Society name is required for organizers.' });
+      const taken = await Society.findOne({ name: socName }).collation({ locale: 'en', strength: 2 });
+      if (taken) return res.status(409).json({ message: 'A society with this name already exists.' });
     }
 
     const user = await User.create({
       name, email, password, program, batch, role: safeRole,
-      societyName: safeRole === 'organizer' ? societyName : undefined,
+      societyName: safeRole === 'organizer' ? socName : undefined,
     });
+
+    if (safeRole === 'organizer') {
+      try {
+        await Society.create({
+          name: socName,
+          description: String(societyDescription || '').trim(),
+          contactEmail: String(contactEmail || email).trim(),
+          owner: user._id,
+        });
+      } catch (err) {
+        await user.deleteOne(); // do not leave an organizer without a society
+        throw err;
+      }
+    }
 
     res.status(201).json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ message: 'Server error. Please try again.' });
   }
 };
+
 
 export const login = async (req, res) => {
   try {
@@ -56,6 +76,9 @@ export const login = async (req, res) => {
     if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
+    if (user.active === false) {
+  return res.status(403).json({ message: 'This account has been deactivated. Contact student affairs.' });
+  }
 
     res.json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
