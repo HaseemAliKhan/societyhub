@@ -12,6 +12,7 @@ function Header() {
   const links = [
     { to: '/', label: 'Home', end: true },
     { to: '/events', label: 'Events' },
+    { to: '/societies', label: 'Societies' },
     ...(user?.role === 'student' ? [{ to: '/my-tickets', label: 'My Tickets' }] : []),
     ...(user?.role === 'organizer' ? [
       { to: '/create-event', label: 'Create Event' },

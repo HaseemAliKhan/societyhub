@@ -17,6 +17,7 @@ function Footer() {
           <Link to="/">Home</Link>
           <Link to="/events">Browse Events</Link>
           <Link to="/my-tickets">My Tickets</Link>
+          <Link to="/societies">Societies</Link>
         </nav>
         <nav aria-label="Account" className="footer-col">
           <h2>Account</h2>

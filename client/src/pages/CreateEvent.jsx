@@ -25,6 +25,7 @@ function CreateEvent() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [society, setSociety] = useState(null);
   useTitle('Manage Events');
 
   useEffect(() => {
@@ -34,6 +35,12 @@ function CreateEvent() {
       .catch((err) => { if (!ignore) { setError(errorMessage(err)); setEvents([]); } });
     return () => { ignore = true; };
   }, [reloadKey]);
+
+  // Admins get a 403 here, which the catch ignores.
+  useEffect(() => {
+    api.get('/societies/mine').then((res) => setSociety(res.data)).catch(() => setSociety(null));
+  }, []);
+  const blocked = society && society.status !== 'approved';
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -124,6 +131,14 @@ function CreateEvent() {
         <form className="card auth-card" onSubmit={onSubmit} noValidate>
           <h2>{editingId ? 'Edit event' : 'Create a new event'}</h2>
 
+          {blocked && (
+            <p className="form-error" role="alert">
+              {society.status === 'pending'
+                ? `Your society "${society.name}" is waiting for admin approval. You can post events once it is approved.`
+                : `Your society was rejected: ${society.rejectionReason || 'no reason given'}. Contact student affairs.`}
+            </p>
+          )}
+
           {error && <p className="form-error" role="alert">{error}</p>}
           {notice && <p className="notice-success" role="status">{notice}</p>}
 
@@ -156,7 +171,7 @@ function CreateEvent() {
           <label htmlFor="venue">Venue</label>
           <input id="venue" name="venue" value={form.venue} onChange={onChange} required />
 
-          <button type="submit" className="btn btn-wide" disabled={busy}>
+          <button type="submit" className="btn btn-wide" disabled={busy || blocked}>
             {busy ? 'Saving…' : editingId ? 'Save Changes' : 'Create Event'}
           </button>
           {editingId && (

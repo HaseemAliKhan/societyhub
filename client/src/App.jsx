@@ -12,6 +12,8 @@ import CreateEvent from "./pages/CreateEvent.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Scanner from "./pages/Scanner.jsx";
 import Attendees from "./pages/Attendees.jsx";
+import Societies from "./pages/Societies.jsx";
+import SocietyDetail from "./pages/SocietyDetail.jsx";
 
 function App() {
   return (
@@ -60,6 +62,8 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/societies" element={<Societies />} />
+          <Route path="/societies/:id" element={<SocietyDetail />} />
         </Routes>
       </main>
       <Footer />

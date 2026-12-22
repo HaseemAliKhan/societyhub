@@ -177,3 +177,14 @@
 .data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .data-table tr:last-child td { border-bottom: 0; }
 @media (max-width: 600px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+
+.society-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.society-card { display: flex; flex-direction: column; gap: 6px; }
+.society-card h2 { font-size: 18px; margin: 8px 0 0; }
+.society-desc { flex: 1; }
+.soc-avatar { border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+.soc-avatar-text { display: flex; align-items: center; justify-content: center; background: #e6eefb; color: var(--navy); font-weight: 700; font-size: 22px; }
+.society-head { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 8px; }
+.society-head .details-title { margin: 0 0 6px; }
+.society-sub { margin-top: 28px; }
+@media (max-width: 600px) { .society-head { flex-direction: column; } }

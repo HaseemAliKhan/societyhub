@@ -6,7 +6,8 @@ import { useTitle } from '../utils/useTitle.js';
 
 function Signup() {
   const [form, setForm] = useState({
-    name: '', email: '', password: '', program: '', batch: '', role: 'student', societyName: '',
+    name: '', email: '', password: '', program: '', batch: '', role: 'student',
+    societyName: '', societyDescription: '', contactEmail: '',
   });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -83,6 +84,15 @@ function Signup() {
           <>
             <label htmlFor="societyName">Society name</label>
             <input id="societyName" name="societyName" value={form.societyName} onChange={onChange} required />
+
+            <label htmlFor="societyDescription">What does your society do?</label>
+            <textarea id="societyDescription" name="societyDescription" rows="3" maxLength="1000"
+              value={form.societyDescription} onChange={onChange} />
+
+            <label htmlFor="contactEmail">Society contact email</label>
+            <input id="contactEmail" name="contactEmail" type="email" value={form.contactEmail} onChange={onChange} />
+
+            <p className="small muted">An admin reviews new societies before you can post events.</p>
           </>
         )}
 
