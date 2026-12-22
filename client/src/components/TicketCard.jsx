@@ -9,7 +9,7 @@ function TicketCard({ ticket, onView, onCancel, cancelling }) {
   return (
     <article className="ticket-card">
       {ticket.qr ? (
-        <img src={ticket.qr} alt={`QR code for ${event.title}`} className="ticket-qr" />
+        <img src={ticket.qr} alt={`QR code for ${event.title}`} className="ticket-qr" width="96" height="96" />
       ) : (
         <div className="ticket-qr ticket-qr-off" aria-hidden="true">No QR</div>
       )}

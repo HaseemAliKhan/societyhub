@@ -12,6 +12,7 @@ import societyRoutes from './routes/societyRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { getPoster } from './controllers/eventController.js';
 import { startReminderJob } from './jobs/reminders.js';
+import compression from 'compression';
 
 dotenv.config();
 
@@ -35,6 +36,7 @@ if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1); // real cl
 // Security headers (CSP, nosniff, frame protection, no X-Powered-By).
 // Posters must stay loadable from the front-end origin, hence cross-origin.
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(compression());
 
 // Only the listed front-end origins may call the API (comma-separated in CLIENT_URL)
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim());

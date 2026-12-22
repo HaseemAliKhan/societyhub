@@ -1,5 +1,5 @@
 :root {
-  --blue: #3478d4;
+  --blue: #2a64b5;
   --navy: #173b70;
   --bg: #f4f6fa;
   --white: #ffffff;
@@ -35,7 +35,7 @@ img { max-width: 100%; display: block; }
   font: 600 14px 'Inter', sans-serif;
   cursor: pointer;
 }
-.btn:hover { background: #2a64b5; }
+.btn:hover { background: #1f4f94; }
 .btn-outline { background: var(--white); color: var(--text); border-color: var(--border); }
 .btn-outline:hover { background: var(--bg); }
 

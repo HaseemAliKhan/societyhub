@@ -97,7 +97,7 @@ function MyTickets() {
             <h2>Your Ticket</h2>
             <span className={`status status-${viewing.status}`}>{viewing.status}</span>
           </div>
-          <img src={viewing.qr} alt={`QR code for ${viewing.event.title}`} className="modal-qr" />
+          <img src={viewing.qr} alt={`QR code for ${viewing.event.title}`} className="modal-qr" width="220" height="220" />
           <h3 className="modal-title">{viewing.event.title}</h3>
           <dl className="modal-details">
             <div><dt>Date</dt><dd>{formatLongDate(viewing.event.date)} · {formatTime(viewing.event.date)}</dd></div>
