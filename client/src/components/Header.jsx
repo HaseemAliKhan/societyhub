@@ -18,6 +18,7 @@ function Header() {
       { to: '/create-event', label: 'Create Event' },
       { to: '/scan', label: 'Scan Tickets' },
     ] : []),
+    ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
   ];
 
   const onLogout = () => {

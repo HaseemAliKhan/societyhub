@@ -14,6 +14,7 @@ import Scanner from "./pages/Scanner.jsx";
 import Attendees from "./pages/Attendees.jsx";
 import Societies from "./pages/Societies.jsx";
 import SocietyDetail from "./pages/SocietyDetail.jsx";
+import Admin from './pages/Admin.jsx';
 
 function App() {
   return (
@@ -64,6 +65,7 @@ function App() {
           />
           <Route path="/societies" element={<Societies />} />
           <Route path="/societies/:id" element={<SocietyDetail />} />
+          <Route path="/admin" element={<ProtectedRoute roles={['admin']}><Admin /></ProtectedRoute>} />
         </Routes>
       </main>
       <Footer />

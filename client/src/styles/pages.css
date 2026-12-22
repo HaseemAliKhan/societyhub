@@ -188,3 +188,9 @@
 .society-head .details-title { margin: 0 0 6px; }
 .society-sub { margin-top: 28px; }
 @media (max-width: 600px) { .society-head { flex-direction: column; } }
+
+.admin-item { align-items: flex-start; }
+.admin-item-main { flex: 1; min-width: 0; }
+.reject-box { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
+.reject-box input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: 400 14px 'Inter', sans-serif; }
+@media (max-width: 600px) { .admin-item { flex-direction: column; } }

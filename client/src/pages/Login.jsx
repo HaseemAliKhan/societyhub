@@ -24,7 +24,7 @@ function Login() {
     setBusy(true);
     try {
       const user = await login(form.email, form.password);
-      navigate(user.role === 'organizer' ? '/create-event' : '/my-tickets');
+      navigate(user.role === 'organizer' ? '/create-event' : user.role === 'admin' ? '/admin' : '/my-tickets');
     } catch (err) {
       setError(errorMessage(err));
     } finally {
