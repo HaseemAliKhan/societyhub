@@ -17,6 +17,36 @@ const parseDate = (v) => {
   return isNaN(d) ? null : d;
 };
 
+// Returns an error message, or null when the input is fine
+const validateEvent = (data, current, isNew) => {
+  const text = (v) => String(v ?? '').trim();
+  if (data.title !== undefined && (!text(data.title) || text(data.title).length > 120)) {
+    return 'Title is required and must be 120 characters or fewer.';
+  }
+  if (data.description !== undefined && (!text(data.description) || text(data.description).length > 2000)) {
+    return 'Description is required and must be 2000 characters or fewer.';
+  }
+  if (data.venue !== undefined && (!text(data.venue) || text(data.venue).length > 120)) {
+    return 'Venue is required and must be 120 characters or fewer.';
+  }
+  if (data.capacity !== undefined) {
+    const c = Number(data.capacity);
+    if (!Number.isInteger(c) || c < 1 || c > 5000) return 'Capacity must be a whole number between 1 and 5000.';
+  }
+  if (data.date !== undefined) {
+    const d = parseDate(data.date);
+    if (!d) return 'Enter a valid event date.';
+    if (isNew && d < new Date()) return 'The event date must be in the future.';
+  }
+  if (data.registrationDeadline) {
+    const dl = parseDate(data.registrationDeadline);
+    if (!dl) return 'Enter a valid registration deadline.';
+    const when = data.date !== undefined ? parseDate(data.date) : current.date;
+    if (when && dl > when) return 'The registration deadline must be before the event starts.';
+  }
+  return null;
+};
+
 const handleError = (err, res) => {
   if (err.name === 'ValidationError') {
     return res.status(400).json({ message: Object.values(err.errors).map((e) => e.message).join(' ') });
@@ -126,6 +156,9 @@ export const createEvent = async (req, res) => {
     if (!society) return res.status(400).json({ message: 'Society name is required.' });
 
     const data = pick(req.body, EDITABLE.filter((k) => k !== 'status'));
+    const problem = validateEvent(data, {}, true);
+    if (problem) return res.status(400).json({ message: problem });
+
     const event = await Event.create({ ...data, society, createdBy: req.user._id });
     res.status(201).json(event);
   } catch (err) {
@@ -139,6 +172,9 @@ export const updateEvent = async (req, res) => {
     if (!event) return;
 
     const updates = pick(req.body, EDITABLE);
+    const problem = validateEvent(updates, event, false);
+    if (problem) return res.status(400).json({ message: problem });
+
     if (updates.capacity !== undefined && Number(updates.capacity) < event.registeredCount) {
       return res.status(400).json({
         message: `Capacity cannot be lower than the ${event.registeredCount} students already registered.`,
