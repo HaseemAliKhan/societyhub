@@ -194,3 +194,7 @@
 .reject-box { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
 .reject-box input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: 400 14px 'Inter', sans-serif; }
 @media (max-width: 600px) { .admin-item { flex-direction: column; } }
+
+.profile-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: 16px; }
+.profile-layout .auth-card { max-width: none; }
+@media (max-width: 860px) { .profile-layout { grid-template-columns: 1fr; } }

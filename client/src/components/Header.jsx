@@ -64,7 +64,7 @@ function Header() {
           <div className="auth-links">
             {user ? (
               <>
-                <span className="user-name">{user.name}</span>
+                <Link to="/profile" className="user-name" onClick={close}>{user.name}</Link>
                 <button type="button" className="btn btn-outline" onClick={onLogout}>Logout</button>
               </>
             ) : (
