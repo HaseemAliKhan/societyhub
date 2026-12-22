@@ -1,4 +1,3 @@
-
 {
   "name": "societyhub-server",
   "version": "1.0.0",
@@ -16,6 +15,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2",
+    "nodemailer": "^11.1.0",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {

@@ -21,6 +21,8 @@ const userSchema = new mongoose.Schema(
     },
     societyName: { type: String, trim: true },
     active: { type: Boolean, default: true },
+    resetTokenHash: { type: String },
+    resetTokenExpires: { type: Date },
   },
   { timestamps: true }
 );

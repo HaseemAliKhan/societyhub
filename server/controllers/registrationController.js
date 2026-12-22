@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import Event from '../models/Event.js';
 import Registration, { generateTicketCode } from '../models/Registration.js';
 import QRCode from 'qrcode';
+import { sendMail } from '../utils/mailer.js';
+import { ticketEmail } from '../utils/emailTemplates.js';
 
 // POST /api/registrations/:eventId   (students only)
 export const registerForEvent = async (req, res) => {
@@ -51,6 +53,8 @@ export const registerForEvent = async (req, res) => {
         registration = await Registration.create({ user: req.user._id, event: event._id });
       }
       await registration.populate('event', 'title date venue society');
+      // Fire and forget: a slow or failed email never delays or breaks the registration
+      sendMail({ to: req.user.email, ...ticketEmail({ name: req.user.name, event: registration.event, ticketId: registration.ticketId }) });
       res.status(201).json(registration);
     } catch (err) {
       // Give the seat back if the registration could not be saved
