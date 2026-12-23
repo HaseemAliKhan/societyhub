@@ -53,3 +53,13 @@ Society approval flow, QR scanner and check-in, CSV attendance reports, email re
 
 ## Libraries
 React, React Router, Axios, Vite, Express, Mongoose, bcryptjs, jsonwebtoken, qrcode, cors, dotenv.
+
+## Deployment (Vercel + laptop tunnel)
+The React app is hosted on Vercel. The Express API runs on a laptop and is exposed over HTTPS with a Cloudflare tunnel.
+Vercel forwards `/api/*` to the tunnel (see `client/vercel.json`), so the browser only ever talks to the Vercel site.
+
+1. Start the API: `cd server && npm run dev`
+2. Start the tunnel: `cloudflared tunnel --url http://localhost:5000` (prints an `https://....trycloudflare.com` address)
+3. Point Vercel at it: `node scripts/set-tunnel.mjs https://....trycloudflare.com`, then commit and push
+4. Vercel settings: Root Directory `client`, framework Vite, build `npm run build`, output `dist`
+5. In `server/.env`, set `CLIENT_URL` to the Vercel URL (used in email links)
