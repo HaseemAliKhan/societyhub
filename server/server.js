@@ -31,7 +31,9 @@ if (process.env.NODE_ENV === 'production' &&
 connectDB();
 
 const app = express();
-if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1); // real client IP behind the host's proxy
+// How many proxies sit in front of the API (Vercel + tunnel = 2). Used for the real client IP.
+const proxyHops = Number(process.env.TRUST_PROXY ?? (process.env.NODE_ENV === 'production' ? 1 : 0));
+if (proxyHops > 0) app.set('trust proxy', proxyHops);
 
 // Security headers (CSP, nosniff, frame protection, no X-Powered-By).
 // Posters must stay loadable from the front-end origin, hence cross-origin.
