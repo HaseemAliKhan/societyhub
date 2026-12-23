@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://excel-deutschland-nine-cats.trycloudflare.com/api/:path*"
+      "destination": "https://persistent-mode-life-clock.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
