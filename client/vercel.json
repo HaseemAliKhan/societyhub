@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://podcasts-relating-carefully-clinics.trycloudflare.com/api/:path*"
+      "destination": "https://disclosure-barrel-million-forth.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
