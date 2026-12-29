@@ -12,10 +12,6 @@ CS344 Web Engineering, group project.
 - Backend API (Render): https://societyhub-g0mr.onrender.com/
 - Note: the Render free service sleeps when idle, so the first request can take about a minute.
 
-## Team
-- Bilal Ahmad (504565, Team Lead): back end
-- Hafiz Muhammad Haseem Ali Khan (518216): front end
-
 ## Features
 - Accounts and roles (student, organizer, admin) with JWT sessions and server-side role checks
 - Profile editing and password reset by emailed single-use link
