@@ -50,3 +50,9 @@ main { flex: 1; }
 }
 
 .user-name { align-self: center; font-size: 14px; font-weight: 600; color: var(--navy); }
+
+.footer-col button {
+  background: none; border: 0; padding: 0; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.footer-col button:hover { color: var(--white); text-decoration: underline; }
